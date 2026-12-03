@@ -129,8 +129,8 @@ function catalogWithOverrides(overrides = {}) {
 }
 
 const errors = {
-  en: { githubRequest: 'GitHub request failed.', repositoryFormat: 'Enter the repository as owner/repository.', issueNumberRequired: 'An issue number is required before attaching files.', attachmentLoad: 'Could not load the attachment.' },
-  ko: { githubRequest: 'GitHub에 요청을 보내지 못했습니다.', repositoryFormat: '저장소 주소를 owner/repository 형식으로 입력하세요.', issueNumberRequired: '파일을 첨부하려면 먼저 노트를 저장하세요.', attachmentLoad: '첨부파일을 불러오지 못했습니다.' }
+  en: { externalLinkOpen: 'Could not open the link in your default browser.', githubRequest: 'GitHub request failed.', repositoryFormat: 'Enter the repository as owner/repository.', issueNumberRequired: 'An issue number is required before attaching files.', attachmentLoad: 'Could not load the attachment.' },
+  ko: { externalLinkOpen: '기본 브라우저에서 링크를 열지 못했습니다.', githubRequest: 'GitHub에 요청을 보내지 못했습니다.', repositoryFormat: '저장소 주소를 owner/repository 형식으로 입력하세요.', issueNumberRequired: '파일을 첨부하려면 먼저 노트를 저장하세요.', attachmentLoad: '첨부파일을 불러오지 못했습니다.' }
 };
 const meta = {
   en: { description: 'Simple notes, kept as GitHub Issues', sourceCode: 'View source code on GitHub' },

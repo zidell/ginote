@@ -27,6 +27,11 @@ Windows 키 전달은 2026-10-08에 같은 Tauri 2.12.1·Wry 0.57.0을 사용하
 
 ## 배포 형태
 
+노트의 링크 툴팁과 외부 HTTP·HTTPS 링크는 OS의 기본 브라우저로 엽니다.
+네이티브 API 6부터 URL 실행 권한과 허용 URL 범위를 함께 지정합니다.
+이 권한은 웹 OTA로 추가되지 않으므로 이전 앱은 새 네이티브 릴리스를 설치해야 합니다.
+링크를 열지 못하면 앱에서 오류 알림을 표시합니다.
+
 | 플랫폼 | 배포 | 업데이트 |
 | --- | --- | --- |
 | macOS | [GitHub Releases](https://github.com/zidell/ginote/releases)의 DMG, Homebrew 탭 | 앱 업데이터 |

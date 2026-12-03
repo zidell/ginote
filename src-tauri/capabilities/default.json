@@ -8,6 +8,7 @@
   "permissions": [
     "core:default",
     "core:webview:allow-set-webview-zoom",
+    "opener:allow-open-url",
     "opener:allow-default-urls",
     "dialog:allow-message"
   ]
