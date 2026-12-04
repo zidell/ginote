@@ -1,5 +1,5 @@
 cask "ginote" do
-  version "0.1.95"
+  version "0.1.96"
   sha256 ""
 
   url "https://github.com/zidell/ginote/releases/download/v#{version}/Ginote_#{version}_universal.dmg"
