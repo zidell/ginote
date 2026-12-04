@@ -14,12 +14,13 @@ import { VOICE_SETTINGS_STORAGE_KEY, loadVoiceSettings } from './voice-settings.
 
 // 설치형 앱의 설정 저장소(docs/CONFIG.md).
 // - 일반 설정은 앱 설정 폴더의 config.toml(src-tauri/src/settings.rs)에 둔다.
-// - PAT와 OpenAI 키는 OS 자격 증명 저장소에 둔다. 저장소를 쓸 수 없는 환경에서만
+// - PAT와 음성 API 키는 OS 자격 증명 저장소에 둔다. 저장소를 쓸 수 없는 환경에서만
 //   예전처럼 localStorage에 남긴다(FALLBACK_SECRETS_KEY).
 // - 처음 실행하면 localStorage의 기존 설정을 옮기고 지운다.
 // - 데스크톱에서는 바깥에서 고친 config.toml을 곧바로 다시 읽어 화면에 반영한다.
 
 const PAT_SECRET_PREFIX = 'github-pat:';
+// Keep the existing credential name for all voice providers to preserve installed keys.
 const OPENAI_SECRET = 'openai-api-key';
 const FALLBACK_SECRETS_KEY = 'issue-note.secrets-fallback.v1';
 // 자격 증명을 뺀 마지막 정상 설정. 첫 화면 테마와, config.toml 문법이 깨졌을 때 되돌아갈 값이다.

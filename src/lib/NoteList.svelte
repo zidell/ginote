@@ -185,7 +185,7 @@
           class="btn btn-primary btn-sm sidebar-voice-button"
           class:voice-unavailable={!voiceAvailable}
           aria-label="음성 녹음"
-          title={voiceAvailable ? '음성 녹음' : 'OpenAI API 키를 지정하면 음성 녹음을 사용할 수 있습니다.'}
+          title={voiceAvailable ? '음성 녹음' : '음성 API 키를 지정하면 음성 녹음을 사용할 수 있습니다.'}
           on:click={() => onVoiceRecording()}
           disabled={newNoteDisabled}
         ><i class="bi bi-mic-fill" aria-hidden="true"></i></button>

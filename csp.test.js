@@ -31,10 +31,10 @@ describe('콘텐츠 보안 정책', () => {
     expect(csp).toContain("style-src-attr 'unsafe-inline'");
   });
 
-  it('GitHub과 OpenAI 밖으로는 아무 데도 접속하지 않는다', () => {
+  it('GitHub과 지원하는 음성 API에만 접속한다', () => {
     const connectSrc = webMetaCsp().match(/connect-src ([^;]+)/)[1].split(' ');
     expect(connectSrc.filter((source) => source.startsWith('https://')))
-      .toEqual(['https://api.github.com', 'https://api.openai.com']);
+      .toEqual(['https://api.github.com', 'https://api.openai.com', 'https://api.elevenlabs.io', 'https://api.groq.com']);
   });
 
   it('폰트와 스타일을 외부 CDN에서 가져오지 않는다', () => {

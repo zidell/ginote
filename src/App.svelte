@@ -2284,7 +2284,7 @@
   async function openVoiceRecording(issue = null, target = { type: 'body' }) {
     if (pendingNote || selectionMode) return;
     if (!voiceApiKey.trim()) {
-      alert('음성 녹음을 사용하려면 OpenAI API 키를 발급한 뒤 환경설정의 음성 API 키에 지정하세요. 해당 설정으로 이동합니다.');
+      alert('음성 녹음을 사용하려면 지원하는 제공자의 API 키를 발급한 뒤 환경설정의 음성 API 키에 지정하세요. 해당 설정으로 이동합니다.');
       openVoiceAfterSettings = true;
       focusVoiceSettingsAfterOpen = true;
       openSettings();

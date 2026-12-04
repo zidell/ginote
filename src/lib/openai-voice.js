@@ -1,3 +1,5 @@
+import { VOICE_PROVIDERS, voiceProvider, providerTranscriptionModel, supportsVoiceRefinement } from './voice-providers.js';
+
 const OPENAI_API_ROOT = 'https://api.openai.com/v1';
 
 const REFINEMENT_RESPONSE_SCHEMA = {
@@ -91,50 +93,65 @@ function parseRefinementResult(content, availableTags) {
   }
 }
 
-async function readResponse(response) {
+async function readResponse(response, provider = 'OpenAI') {
   if (response.ok) return response.json();
   let message = '';
-  try { message = (await response.json())?.error?.message || ''; } catch { /* use status below */ }
-  throw new Error(message || `OpenAI 요청에 실패했습니다. (${response.status})`);
+  try {
+    const payload = await response.json();
+    message = payload?.error?.message || payload?.detail?.message
+      || (typeof payload?.detail === 'string' ? payload.detail : '');
+  } catch { /* use status below */ }
+  throw new Error(message || `${provider} 요청에 실패했습니다. (${response.status})`);
 }
 
 function authorization(apiKey) {
+  if (voiceProvider(apiKey) === 'elevenlabs') return { 'xi-api-key': apiKey };
   return { Authorization: `Bearer ${apiKey}` };
 }
 
 export async function transcribeAudio(apiKey, audio, model = 'gpt-transcribe', signal, language, hints = '') {
+  const provider = voiceProvider(apiKey);
+  const service = VOICE_PROVIDERS[provider];
+  const eleven = provider === 'elevenlabs';
   const form = new FormData();
-  form.append('model', model);
+  const selectedModel = providerTranscriptionModel(model, apiKey);
+  form.append(eleven ? 'model_id' : 'model', selectedModel);
   // The Transcriptions API expects an ISO 639-1 language code. The app's
   // Chinese locale is a regional BCP 47 tag, so reduce it to `zh` here.
   const languageHint = String(language || '').trim().split('-')[0].toLowerCase();
-  if (languageHint) form.append('language', languageHint);
+  if (languageHint) form.append(eleven ? 'language_code' : 'language', languageHint);
   const transcriptionHints = String(hints || '').trim();
-  if (transcriptionHints) form.append('prompt', transcriptionHints);
-  form.append('response_format', 'json');
+  if (transcriptionHints) {
+    if (eleven && /^scribe_v[23](?:_|$)/.test(selectedModel)) {
+      for (const term of transcriptionHints.split(/[,\n]/).map((term) => term.trim()).filter(Boolean).slice(0, 100)) form.append('keyterms', term);
+    } else if (!eleven) form.append('prompt', transcriptionHints);
+  }
+  if (eleven) form.append('tag_audio_events', 'false');
+  else form.append('response_format', 'json');
   const extension = audio.type.includes('mp4') ? 'mp4' : 'webm';
   form.append('file', audio, `recording.${extension}`);
-  const response = await fetch(`${OPENAI_API_ROOT}/audio/transcriptions`, {
+  const response = await fetch(`${service.root}/${eleven ? 'speech-to-text' : 'audio/transcriptions'}`, {
     method: 'POST', headers: authorization(apiKey), body: form, signal
   });
-  const payload = await readResponse(response);
+  const payload = await readResponse(response, service.name);
   return String(payload.text || '').trim();
 }
 
-// /v1/models is the authenticated, official source for the models available to
+// The provider's models endpoint is the authenticated source for models available to
 // this API key.  Keep this separate from the settings cache: a cached list is
 // useful offline, but it must never be treated as an entitlement check.
 export async function listAvailableVoiceModels(apiKey, signal) {
-  const response = await fetch(`${OPENAI_API_ROOT}/models`, {
+  const service = VOICE_PROVIDERS[voiceProvider(apiKey)];
+  const response = await fetch(`${service.root}/models`, {
     headers: authorization(apiKey), signal
   });
-  const payload = await readResponse(response);
-  return Array.isArray(payload.data)
-    ? payload.data.map((model) => String(model?.id || '')).filter(Boolean)
-    : [];
+  const payload = await readResponse(response, service.name);
+  const models = Array.isArray(payload) ? payload : payload.data;
+  return Array.isArray(models) ? models.map((model) => String(model?.model_id || model?.id || '')).filter(Boolean) : [];
 }
 
 export async function refineTranscript(apiKey, transcript, refinementPrompt = '', model = 'gpt-5.6-luna', signal, availableTags = []) {
+  if (!supportsVoiceRefinement(apiKey)) throw new Error('전사 후 수정은 OpenAI에서만 사용할 수 있습니다.');
   const instructions = refinementPrompt.trim();
   const tagCandidates = normalizeAvailableTags(availableTags);
   const response = await fetch(`${OPENAI_API_ROOT}/chat/completions`, {

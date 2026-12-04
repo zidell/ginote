@@ -177,9 +177,9 @@ const ENTRIES = [
     set: (s, v) => { s.voice.transcriptionModel = v; },
     normalize: text(DEFAULT_TRANSCRIPTION_MODEL),
     doc: [
-      'OpenAI model that turns a voice recording into text, e.g. "gpt-transcribe", "gpt-4o-transcribe".',
+      'Transcription model for the API key provider, e.g. "gpt-transcribe", "whisper-large-v3-turbo", or "scribe_v2".',
       `Default: "${DEFAULT_TRANSCRIPTION_MODEL}". Applied to the next recording.`,
-      'Voice notes also need an OpenAI API key, which can only be entered in the app.'
+      'Voice notes need a provider API key entered in the app. The key prefix selects the provider.'
     ]
   },
   {
@@ -188,7 +188,7 @@ const ENTRIES = [
     set: (s, v) => { s.voice.refinementModel = v; },
     normalize: text(DEFAULT_REFINEMENT_MODEL),
     doc: [
-      'OpenAI model that tidies the transcript using refinement_prompt below.',
+      'OpenAI model that tidies the transcript using refinement_prompt below. Disabled for other providers.',
       `"" (empty) keeps the raw transcript. Default: "${DEFAULT_REFINEMENT_MODEL}". Applied to the next recording.`
     ]
   },
@@ -235,7 +235,7 @@ const SECTION_DOCS = {
   display: 'Appearance of this device\'s Ginote window.',
   'display.list_row': 'Items shown in each row of the note list.',
   behavior: 'Saving, loading and locking.',
-  voice: 'Voice notes (OpenAI). The API key is stored in the operating system\'s credential store, not here.',
+  voice: 'Voice notes (OpenAI, Groq, ElevenLabs). The API key is stored in the operating system\'s credential store, not here.',
   updates: 'Updates of the installed desktop app itself (macOS, Linux, and Windows). Phones get updates from their app stores; there these keys are ignored.'
 };
 
@@ -252,7 +252,7 @@ const HEADER = [
   'file and lists any value it rejected (and the value it used instead).',
   'Invalid TOML is ignored as a whole and the previous settings stay in effect.',
   '',
-  'Credentials: GitHub personal access tokens and the OpenAI API key are NOT in this file.',
+  'Credentials: GitHub personal access tokens and the voice API key are NOT in this file.',
   'They are kept in the operating system\'s credential store (Keychain, Windows Credential',
   'Manager, Secret Service, Android Keystore) and can only be entered in the app.',
   '',

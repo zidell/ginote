@@ -209,3 +209,21 @@ describe('maskApiKey', () => {
     expect(maskApiKey(null)).toBe('');
   });
 });
+
+describe('제공자별 모델 목록', () => {
+  it('Groq와 ElevenLabs는 전사 모델만 제공한다', () => {
+    const models = ['gpt-4o', 'gpt-4o-transcribe', 'whisper-large-v3-turbo', 'whisper-large-v3', 'scribe_v2', 'scribe_v2_realtime'];
+    expect(classifyVoiceModels(models, 'groq')).toEqual({ transcription: ['whisper-large-v3', 'whisper-large-v3-turbo'], refinement: [] });
+    expect(classifyVoiceModels(models, 'elevenlabs')).toEqual({ transcription: ['scribe_v2'], refinement: [] });
+  });
+
+  it('캐시를 제공자별로 나누고 잘못된 캐시는 기본 목록으로 복구한다', () => {
+    saveVoiceModelLists({ transcription: ['whisper-large-v3'], refinement: [] }, 'groq');
+    saveVoiceModelLists({ transcription: ['scribe_v2'], refinement: [] }, 'elevenlabs');
+    expect(loadVoiceModelLists('groq').transcription).toEqual(['whisper-large-v3']);
+    expect(loadVoiceModelLists('elevenlabs').transcription).toEqual(['scribe_v2']);
+    expect(loadVoiceModelLists().transcription).not.toContain('scribe_v2');
+    localStorage.setItem(`${VOICE_MODEL_LIST_STORAGE_KEY}.groq`, '{');
+    expect(loadVoiceModelLists('groq').transcription).toContain('whisper-large-v3-turbo');
+  });
+});

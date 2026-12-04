@@ -1,3 +1,4 @@
+import { VOICE_PROVIDERS, isProviderTranscriptionModel } from './voice-providers.js';
 import {
   SUPERSEDED_CONCLUSION_PROMPTS,
   SUPERSEDED_TYPO_PROMPTS,
@@ -121,36 +122,38 @@ function uniqueModels(models, fallback) {
     .filter((model) => model && !isDatedModelSnapshot(model)))];
 }
 
-export function loadVoiceModelLists() {
+export function loadVoiceModelLists(provider = 'openai') {
+  const defaults = provider === 'openai'
+    ? DEFAULT_VOICE_MODEL_LISTS
+    : { transcription: VOICE_PROVIDERS[provider].models, refinement: [] };
+  const key = provider === 'openai' ? VOICE_MODEL_LIST_STORAGE_KEY : `${VOICE_MODEL_LIST_STORAGE_KEY}.${provider}`;
   try {
-    const saved = JSON.parse(localStorage.getItem(VOICE_MODEL_LIST_STORAGE_KEY) || '{}');
+    const saved = JSON.parse(localStorage.getItem(key) || '{}');
     return {
-      transcription: uniqueModels(saved.transcription, DEFAULT_VOICE_MODEL_LISTS.transcription),
-      refinement: uniqueModels(saved.refinement, DEFAULT_VOICE_MODEL_LISTS.refinement)
+      transcription: uniqueModels(saved.transcription, defaults.transcription),
+      refinement: uniqueModels(saved.refinement, defaults.refinement)
     };
   } catch {
-    return {
-      transcription: [...DEFAULT_VOICE_MODEL_LISTS.transcription],
-      refinement: [...DEFAULT_VOICE_MODEL_LISTS.refinement]
-    };
+    return { transcription: [...defaults.transcription], refinement: [...defaults.refinement] };
   }
 }
 
-export function saveVoiceModelLists({ transcription, refinement }) {
-  localStorage.setItem(VOICE_MODEL_LIST_STORAGE_KEY, JSON.stringify({
-    transcription: uniqueModels(transcription, DEFAULT_VOICE_MODEL_LISTS.transcription),
-    refinement: uniqueModels(refinement, DEFAULT_VOICE_MODEL_LISTS.refinement)
+export function saveVoiceModelLists({ transcription, refinement }, provider = 'openai') {
+  const key = provider === 'openai' ? VOICE_MODEL_LIST_STORAGE_KEY : `${VOICE_MODEL_LIST_STORAGE_KEY}.${provider}`;
+  localStorage.setItem(key, JSON.stringify({
+    transcription: uniqueModels(transcription, VOICE_PROVIDERS[provider].models),
+    refinement: provider === 'openai' ? uniqueModels(refinement, DEFAULT_VOICE_MODEL_LISTS.refinement) : []
   }));
 }
 
-// OpenAI 모델 목록을 전사용과 정제용으로 나눈다. 날짜가 붙은 스냅샷은 뺀다.
-export function classifyVoiceModels(modelIds) {
+// 제공자별 모델 목록을 전사용과 정제용으로 나눈다. 날짜가 붙은 스냅샷은 뺀다.
+export function classifyVoiceModels(modelIds, provider = 'openai') {
   const sorted = [...new Set(modelIds.filter((id) => !isDatedModelSnapshot(id)))]
     .sort((left, right) => left.localeCompare(right));
   return {
-    transcription: sorted.filter((id) => /(?:^|-)transcribe(?:-|$)|^whisper-/.test(id)),
+    transcription: sorted.filter((id) => isProviderTranscriptionModel(id, provider)),
     // chat/completions로 정제할 수 있는 범용 텍스트 계열만 보여 준다.
-    refinement: sorted.filter((id) => /^(gpt-(?:4|5)|o[1-4])/.test(id)
+    refinement: sorted.filter((id) => provider === 'openai' && /^(gpt-(?:4|5)|o[1-4])/.test(id)
       && !/(audio|realtime|transcribe|tts|image|moderation|embedding)/.test(id))
   };
 }

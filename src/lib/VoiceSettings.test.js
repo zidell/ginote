@@ -162,3 +162,17 @@ describe('focusApiKey', () => {
     expect(document.querySelector('.voice-settings').classList.contains('is-highlighted')).toBe(false);
   });
 });
+
+
+it.each([['sk_eleven_test', 'scribe_v2'], ['gsk_test', 'whisper-large-v3-turbo']])('%s 키로 바꾸면 모델을 전환하고 후처리를 비활성화한다', async (apiKey, model) => {
+  renderSettings({ apiKey: LONG_KEY });
+  await fireEvent.focus(apiKeyInput());
+  await fireEvent.input(apiKeyInput(), { target: { value: apiKey } });
+  await waitFor(() => expect(document.getElementById('voice-refinement-model').disabled).toBe(true));
+  expect(document.getElementById('voice-transcription-model').value).toBe(model);
+  expect(document.getElementById('voice-refinement-prompt')).toBeNull();
+  expect(savedSettings().refinementModel).toBe('gpt-4o-mini');
+  await fireEvent.input(apiKeyInput(), { target: { value: LONG_KEY } });
+  await waitFor(() => expect(document.getElementById('voice-refinement-model').disabled).toBe(false));
+  expect(document.getElementById('voice-refinement-prompt')).not.toBeNull();
+});

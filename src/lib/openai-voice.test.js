@@ -139,3 +139,62 @@ describe('listAvailableVoiceModels', () => {
     await expect(listAvailableVoiceModels('sk-test')).resolves.toEqual(['gpt-4o-mini', 'gpt-transcribe']);
   });
 });
+
+describe('ElevenLabs 전사', () => {
+  it('전용 인증과 필드로 전사하고 keyterms를 전달한다', async () => {
+    const request = vi.fn().mockResolvedValue(new Response(JSON.stringify({ text: '전사문' })));
+    vi.stubGlobal('fetch', request);
+    await expect(transcribeAudio('sk_test', new Blob(['audio'], { type: 'audio/webm' }), 'scribe_v2', undefined, 'ko-KR', 'Ginote, 지노트\n프로젝트'))
+      .resolves.toBe('전사문');
+    const [url, options] = request.mock.calls[0];
+    expect(url).toBe('https://api.elevenlabs.io/v1/speech-to-text');
+    expect(options.headers).toEqual({ 'xi-api-key': 'sk_test' });
+    expect(options.body.get('model_id')).toBe('scribe_v2');
+    expect(options.body.get('language_code')).toBe('ko');
+    expect(options.body.getAll('keyterms')).toEqual(['Ginote', '지노트', '프로젝트']);
+    expect(options.body.get('tag_audio_events')).toBe('false');
+    expect(options.body.has('prompt')).toBe(false);
+    expect(options.body.has('response_format')).toBe(false);
+  });
+
+  it('모델 목록의 model_id를 읽고 오류에 제공자 이름을 표시한다', async () => {
+    const request = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify([{ model_id: 'scribe_v2' }])))
+      .mockResolvedValueOnce(new Response('{}', { status: 403 }));
+    vi.stubGlobal('fetch', request);
+    await expect(listAvailableVoiceModels('sk_test')).resolves.toEqual(['scribe_v2']);
+    await expect(listAvailableVoiceModels('sk_test')).rejects.toThrow('ElevenLabs');
+  });
+
+  it('정제를 직접 호출해도 다른 제공자의 키를 OpenAI로 전송하지 않는다', async () => {
+    const request = vi.fn();
+    vi.stubGlobal('fetch', request);
+    await expect(refineTranscript('sk_test', '원문')).rejects.toThrow('OpenAI에서만');
+    expect(request).not.toHaveBeenCalled();
+  });
+});
+
+describe('Groq 전사', () => {
+  it('OpenAI 호환 전사 API에 Groq 키와 전사 모델을 보낸다', async () => {
+    const request = vi.fn().mockResolvedValue(new Response(JSON.stringify({ text: ' 원문 ' })));
+    vi.stubGlobal('fetch', request);
+    await expect(transcribeAudio('gsk_test', new Blob(['audio']), 'gpt-transcribe', undefined, 'ko', 'Ginote'))
+      .resolves.toBe('원문');
+    const [url, options] = request.mock.calls[0];
+    expect(url).toBe('https://api.groq.com/openai/v1/audio/transcriptions');
+    expect(options.headers).toEqual({ Authorization: 'Bearer gsk_test' });
+    expect(options.body.get('model')).toBe('whisper-large-v3-turbo');
+    expect(options.body.get('prompt')).toBe('Ginote');
+    expect(options.body.get('language')).toBe('ko');
+    expect(options.body.get('response_format')).toBe('json');
+    expect(options.body.has('model_id')).toBe(false);
+  });
+
+  it('모델 목록도 Groq에서 읽고 정제 요청은 보내지 않는다', async () => {
+    const request = vi.fn().mockResolvedValue(new Response(JSON.stringify({ data: [{ id: 'whisper-large-v3-turbo' }] })));
+    vi.stubGlobal('fetch', request);
+    await expect(listAvailableVoiceModels('gsk_test')).resolves.toEqual(['whisper-large-v3-turbo']);
+    expect(request.mock.calls[0][0]).toBe('https://api.groq.com/openai/v1/models');
+    await expect(refineTranscript('gsk_test', '원문')).rejects.toThrow('OpenAI에서만');
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+});

@@ -1,7 +1,7 @@
 # 설치형 앱의 설정 파일과 자격 증명
 
 설치형 앱(데스크톱·iOS·Android)은 설정을 WebView의 `localStorage`가 아니라 사용자 설정
-폴더의 `config.toml`에 두고, PAT와 OpenAI 키는 OS 자격 증명 저장소에 둡니다. 사람이나
+폴더의 `config.toml`에 두고, PAT와 음성 API 키는 OS 자격 증명 저장소에 둡니다. 사람이나
 AI 에이전트가 앱 화면을 열지 않고도 설정을 찾아 바꿀 수 있게 하려는 구조이며,
 [Agent Configuration Accessibility](https://github.com/zidell/agent-configuration-accessibility)
 지침을 따릅니다. 웹 앱은 파일 시스템이 없으므로 `localStorage`를 씁니다.
@@ -13,7 +13,7 @@ AI 에이전트가 앱 화면을 열지 않고도 설정을 찾아 바꿀 수 �
 | 설정 파일 | macOS `~/Library/Application Support/net.gitools.note/config.toml`, Linux `~/.config/net.gitools.note/config.toml`, Windows(NSIS) `%APPDATA%\net.gitools.note\config.toml`, 옛 Windows MSIX 설치는 `%LOCALAPPDATA%\Packages\<패키지 패밀리 이름>\LocalCache\Roaming\net.gitools.note\config.toml`, 모바일은 앱 샌드박스의 같은 이름 파일. 실제 경로는 `ginote --config-path`가 출력합니다. |
 | 읽기 결과 | 같은 폴더의 `config-status.txt` |
 | PAT | 자격 증명 저장소, 서비스 `net.gitools.note`, 이름 `github-pat:<워크스페이스 id>` |
-| OpenAI 키 | 자격 증명 저장소, 서비스 `net.gitools.note`, 이름 `openai-api-key` |
+| 음성 API 키 | 자격 증명 저장소, 서비스 `net.gitools.note`, 이름 `openai-api-key` (기존 이름 유지, 모든 음성 제공자 공용) |
 | 설치 안내 | macOS `Ginote.app/Contents/Resources/readme.txt`, Windows는 패키지 안 실행 파일 옆, Linux는 `/usr/lib/Ginote/readme.txt` |
 
 자격 증명 저장소는 macOS 키체인, iOS 키체인(데이터 보호), Windows 자격 증명 관리자,
@@ -52,7 +52,7 @@ settings_write ─→ config.toml ─(1초 간격 감시)─→ settings-file-ch
 
 ## 동작 규칙
 
-- **처음 실행**: `config.toml`이 없으면 `localStorage`의 기존 설정·PAT·OpenAI 키를 파일과
+- **처음 실행**: `config.toml`이 없으면 `localStorage`의 기존 설정·PAT·음성 API 키를 파일과
   자격 증명 저장소로 옮긴 뒤 `localStorage`에서 지웁니다. 다 쓴 뒤에만 지웁니다.
 - **앱에서 바꿀 때**: 파일 전체를 스키마로 다시 씁니다. 주석은 항상 남고, 사용자가 덧붙인
   주석과 키 순서는 남지 않습니다. 자격 증명은 바뀐 항목만 저장소에 쓰고, 목록에서 빠진
@@ -71,8 +71,8 @@ settings_write ─→ config.toml ─(1초 간격 감시)─→ settings-file-ch
 
 ## 설정 파일에 넣지 않는 것
 
-- PAT, OpenAI 키: 자격 증명 저장소에 둡니다. 앱에서만 입력·교체할 수 있습니다.
-- OpenAI 모델 목록 캐시, 작성 중 초안, 처리 대기 작업, 첨부파일 정리 기록: 설정이 아니라
+- PAT, 음성 API 키: 자격 증명 저장소에 둡니다. 앱에서만 입력·교체할 수 있습니다.
+- 제공자별 음성 모델 목록 캐시, 작성 중 초안, 처리 대기 작업, 첨부파일 정리 기록: 설정이 아니라
   앱이 관리하는 상태라서 `localStorage`에 둡니다.
 - 전사 단어: 저장소를 쓰는 모든 기기가 함께 쓰는 값이라 노트 저장소의
   `.issue-note-assets/voice-hints.json`에 둡니다.
@@ -84,3 +84,7 @@ npx vitest run src/lib/app-config.test.js src/lib/settings-backend.test.js
 (cd src-tauri && cargo test --lib settings)
 /Applications/Ginote.app/Contents/MacOS/ginote --config-path
 ```
+
+음성 API 키 접두사로 제공자를 고릅니다: `sk-`는 OpenAI, `gsk_`는 Groq, `sk_`는 ElevenLabs입니다.
+`voice.transcription_model`은 선택한 제공자의 모델이며, 호환되지 않는 값은 제공자의 기본 모델로 처리합니다.
+`refinement_model`과 `refinement_prompt`는 OpenAI에서만 적용됩니다. 다른 제공자로 바꿔도 OpenAI 정제 설정은 보존됩니다.

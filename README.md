@@ -58,8 +58,8 @@ server to install, run, or keep up to date.
 - **File and image attachments:** Attachments on note bodies and comments are stored in
   the same repository and can be viewed both in the app and on GitHub. See
   [how attachments are stored](docs/ATTACHMENTS.md) for details.
-- **Voice recording, transcription, and cleanup (OpenAI only):** Audio recorded in the
-  browser is sent straight to OpenAI for transcription, and the transcript can be
+- **Voice recording, transcription, and cleanup:** Audio recorded in the
+  browser is sent straight to OpenAI, Groq, or ElevenLabs for transcription. With OpenAI, it can be
   polished into natural written text. The cleanup step can also suggest a title and
   existing tags, and the original audio can optionally be kept as a note attachment.
 - **Note lock (extra body encryption):** If a private repository alone isn't enough, lock
@@ -107,7 +107,7 @@ Your browser  ←──── direct connection ────→  GitHub
 - Your PAT and app settings are kept only in your browser and are sent to the GitHub API
   only for authentication.
 - Unsaved drafts remain only in that browser.
-- The installed desktop and mobile apps keep PATs and the OpenAI key in the operating
+- The installed desktop and mobile apps keep PATs and the voice API key in the operating
   system's credential store (Keychain, Windows Credential Manager, Secret Service, Android
   Keystore) and other settings in a commented `config.toml`
   ([settings file](docs/CONFIG.md)).
@@ -118,29 +118,31 @@ Your browser  ←──── direct connection ────→  GitHub
   the same origin, so opening the app contacts no CDN and no font host.
 
 In short, apart from the requests that download the app files, the only server your
-browser talks to is GitHub — plus OpenAI, if and only if you turn on voice recording.
+browser talks to is GitHub — plus your selected voice provider, if you turn on voice recording.
 The only places your note data actually lives are **your own browser and the GitHub
 repository you chose**.
 
 A [content security policy](csp.config.js) enforces exactly that: the app is allowed to
-connect only to the GitHub and OpenAI APIs, may not load scripts, styles, or fonts from
+connect only to the GitHub, OpenAI, Groq, and ElevenLabs APIs, may not load scripts, styles, or fonts from
 anywhere but its own origin, and may not be framed by another site.
 
 ## Using voice recording
 
-Before using voice recording for the first time, you need an OpenAI API key. Create an
-API key on OpenAI, then enter it under **Settings → Voice recording → OpenAI API key** in
-Ginote. OpenAI may charge you based on API usage.
+Before using voice recording, enter an OpenAI (`sk-…`), Groq (`gsk_…`), or ElevenLabs (`sk_…`) API key
+under **Settings → Voice recording → Voice API key**. The key prefix selects the provider.
+API usage may incur charges. Groq defaults to `whisper-large-v3-turbo`, ElevenLabs to `scribe_v2`; OpenAI keeps its existing models.
 
 Once set up, start recording with the microphone button in the sidebar or the note view.
-When you finish recording, the audio is transcribed, and the optional cleanup model and
+When you finish recording, the audio is transcribed. With OpenAI, the optional cleanup model and
 cleanup rules are applied to suggest the body, title, and existing tags. In Settings you
 can change the transcription model, the cleanup model, and frequently used transcription
 vocabulary; leave the cleanup model empty to record only the raw transcript. Turn on
 **Keep original audio** to also save the original recording of successful sessions as an
-attachment to that note.
+attachment to that note. With Groq and ElevenLabs, cleanup rules, automatic titles, and automatic
+tags are disabled; the raw transcript is saved. OpenAI cleanup settings are retained when switching providers.
 
-Audio files and transcripts are sent directly from your browser to the OpenAI API and
+Audio files are sent directly from your browser to the selected provider; only OpenAI
+receives transcripts for optional cleanup. Requests
 never pass through an app server. The API key is stored in plain text in this device's
 browser `localStorage`, so use it only on personal devices, and we recommend a dedicated
 project key, usage limits, and regular rotation. The installed desktop and mobile apps keep

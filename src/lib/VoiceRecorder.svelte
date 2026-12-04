@@ -1,6 +1,7 @@
 <script>
   import { confirmAction } from './dialogs.js';
   import { onMount, onDestroy, tick } from 'svelte';
+  import { supportsVoiceRefinement } from './voice-providers.js';
   import { transcribeAudio, refineTranscript } from './openai-voice.js';
 
   let { apiKey, refinementPrompt = '', transcriptionModel = 'gpt-transcribe', transcriptionLanguage = '', transcriptionHints = '', refinementModel = 'gpt-5.6-luna', availableTags = [], onComplete, onClose, onDirtyChange = () => {} } = $props();
@@ -290,7 +291,7 @@
       let selectedTags = [];
       let suggestedTitle = '';
       // 모델을 고른 경우에만, 화면에서 편집 가능한 정제 프롬프트를 적용한다.
-      if (refinementModel.trim()) {
+      if (supportsVoiceRefinement(apiKey) && refinementModel.trim()) {
         status = '텍스트를 정제하는 중…';
         const refined = await retryOnce('텍스트 정제', () => refineTranscript(
           apiKey, transcript, refinementPrompt, refinementModel, abortController.signal, availableTags

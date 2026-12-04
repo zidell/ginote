@@ -178,3 +178,6 @@ GINOTE_OTA_SIGNING_KEY="$(cat <개인키 경로>)" npm run build
 - 모바일: Android 에뮬레이터와 iOS 시뮬레이터에서 OTA·마이크·CORS까지 확인했고, 실기기와
   스토어 제출이 남았습니다([모바일 앱](MOBILE.md)).
 - Windows·Linux에서 같은 교체 흐름 확인
+
+네이티브 API 7은 Groq·ElevenLabs 음성 API의 연결 도메인을 허용합니다.
+이 웹 빌드는 이전 셸에서 전사 요청이 CSP로 차단되지 않도록 API 7 이상의 앱에만 적용됩니다.

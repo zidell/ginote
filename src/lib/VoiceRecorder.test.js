@@ -238,6 +238,15 @@ describe('VoiceRecorder', () => {
     expect(refineTranscript).not.toHaveBeenCalled();
   });
 
+  it.each([['sk_test', 'scribe_v2'], ['gsk_test', 'whisper-large-v3-turbo']])('%s는 저장된 정제 모델이 있어도 원문만 기록한다', async (apiKey, transcriptionModel) => {
+    transcribeAudio.mockResolvedValue('원문 전사');
+    const { onComplete } = renderRecorder({ apiKey, transcriptionModel, refinementModel: 'gpt-4o-mini' });
+    await waitForRecording();
+    await fireEvent.click(finishButton());
+    await waitFor(() => expect(onComplete).toHaveBeenCalledWith('원문 전사', expect.any(Blob), [], ''));
+    expect(refineTranscript).not.toHaveBeenCalled();
+  });
+
   it('일시정지 상태에서 완료해도 녹음기를 끝까지 멈추고 기록한다', async () => {
     transcribeAudio.mockResolvedValue('원문');
     const { onComplete } = renderRecorder({ refinementModel: '' });

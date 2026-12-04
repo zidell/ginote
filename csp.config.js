@@ -11,8 +11,8 @@ const TAURI_IPC = ['ipc:', 'http://ipc.localhost'];
 const BASE = {
   'default-src': ["'self'"],
   'script-src': ["'self'"],
-  // GitHub은 노트·첨부 저장소, OpenAI는 선택 기능인 음성 전사·정리에만 쓴다.
-  'connect-src': ["'self'", ...TAURI_IPC, 'https://api.github.com', 'https://api.openai.com'],
+  // GitHub은 노트·첨부 저장소, 음성 제공자는 선택 기능인 전사·정리에만 쓴다.
+  'connect-src': ["'self'", ...TAURI_IPC, 'https://api.github.com', 'https://api.openai.com', 'https://api.elevenlabs.io', 'https://api.groq.com'],
   // 첨부 이미지는 github.com/{저장소}/raw/... 로, 프로필 사진은 avatars 도메인으로 온다.
   'img-src': ["'self'", 'blob:', 'data:', 'https://avatars.githubusercontent.com', 'https://github.com'],
   // 녹음 미리듣기와 오디오 첨부는 blob: URL로 재생한다.
