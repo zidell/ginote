@@ -184,6 +184,12 @@ API 사용량에 따라 OpenAI 비용이 발생할 수 있습니다.
 잠시 보관하는 기능)는 앱과 같은 출처의 파일만 캐시하고 GitHub API 요청, PAT,
 노트 데이터는 캐시하지 않습니다.
 
+Web Share Target을 지원하는 브라우저(Android Chrome 등)에서는 설치한 PWA가 다른 앱의
+공유 목록에 표시됩니다. Ginote를 선택하면 현재 저장소에 공유한 제목·텍스트·링크가
+들어간 새 노트가 열립니다. 연결 설정이 필요하면 연결할 때까지 현재 탭에 공유 내용을
+보관합니다. iOS Safari는 PWA 공유 대상 등록을 지원하지 않으므로 홈 화면에 추가한
+Ginote는 iOS 공유 목록에 표시되지 않습니다.
+
 ## 데스크톱 앱 다운로드
 
 macOS·Linux·Windows용 설치 파일은 [GitHub Releases](https://github.com/zidell/ginote/releases)에서

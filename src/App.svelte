@@ -88,6 +88,7 @@
     uniquePinnedIssues
   } from './lib/pinned-issues.js';
   import { renameDraftLabels } from './lib/draft-store.js';
+  import { captureSharedNote, clearSharedNote } from './lib/share-target.js';
   import {
     appendVoiceAttachmentLink,
     composeVoiceIssue,
@@ -173,6 +174,12 @@
   // 새 데스크톱 앱 릴리스 안내. 자동 확인이나 설정 화면의 "지금 확인"이 채운다.
   let releaseUpdate = null;
   let appState = 'booting';
+  let sharedNote = '';
+  $: if (appState === 'ready' && sharedNote && !pendingNote) {
+    newNote(sharedNote, { ignoreRecoveredDraft: true });
+    sharedNote = '';
+    clearSharedNote();
+  }
   let showLanding = false;
   // Mobile visitors who already connected a repository skip the landing page, so they learn about installing here.
   let installBannerPlatform = isInstallBannerDismissed() ? '' : mobileInstallPlatform({ installedApp: isInstalledApp() });
@@ -331,6 +338,7 @@
   }
 
   onMount(() => {
+    sharedNote = captureSharedNote();
     const touchMedia = matchMedia('(pointer: coarse)');
     const updateTouchDevice = () => {
       touchDevice = touchMedia.matches;
@@ -1597,7 +1605,7 @@
     try {
       const created = await createIssue(token, repo, {
         title: $_("m.2b7b05c002"),
-        body: '',
+        body: localNote.body || '',
         labels: localNote.labels.map((label) => label.name)
       });
       // localNote.id로 대조하는 이유: 사용자가 타이핑하면 noteDraftChanged가

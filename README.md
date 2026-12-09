@@ -190,6 +190,12 @@ relative to the path where the app is deployed. The service worker (a feature th
 the browser temporarily keep app files) caches only same-origin app files and never
 caches GitHub API requests, PATs, or note data.
 
+On browsers that support Web Share Target (such as Chrome on Android), the installed PWA
+appears in other apps' share sheets. Select Ginote to create a new note containing the
+shared title, text, and link in the active repository. If setup is required, the share
+is kept in the current tab until you connect. Safari on iOS does not support PWA share
+targets; adding Ginote to the Home Screen does not register it in the iOS share sheet.
+
 ## Downloading the desktop app
 
 Installers for macOS, Linux, and Windows are available on

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ginote-v7';
+const CACHE_NAME = 'ginote-v8';
 
 function appUrl(path) {
   return new URL(path, self.registration.scope).href;
@@ -50,6 +50,14 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {
+    // 공유한 내용이 포함된 URL을 캐시 키로 저장하지 않는다.
+    if (url.searchParams.get('share-target') === '1') {
+      event.respondWith(
+        fetch(appUrl('./index.html'), { cache: 'no-store' })
+          .catch(async () => await caches.match(appUrl('./index.html')) || await caches.match(appUrl('./')))
+      );
+      return;
+    }
     event.respondWith(
       fetchAndCache(request)
         .catch(async () => (

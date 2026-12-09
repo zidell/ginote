@@ -251,6 +251,7 @@ function key(keyValue, options = {}) {
 beforeEach(() => {
   setAppLocale('en');
   localStorage.clear();
+  sessionStorage.clear();
   history.replaceState(null, '', '/');
   github.state.calls = [];
   github.state.nextNumber = 100;
@@ -285,6 +286,30 @@ afterEach(() => {
 });
 
 describe('App 시작', () => {
+  it('다른 앱에서 공유한 제목과 링크를 새 노트에 넣고 주소에서 제거한다', async () => {
+    saveWorkspaces();
+    history.replaceState(null, '', '/?share-target=1&title=Article&url=https%3A%2F%2Fexample.com%2F');
+    await renderReadyApp();
+    await waitFor(() => expect(document.querySelector('.note-detail-layer.active .inline-body')?.value)
+      .toBe('Article\n\nhttps://example.com/'));
+    expect(location.search).toBe('');
+    await waitFor(() => expect(callsTo('createIssue')).toHaveLength(1));
+    expect(callsTo('createIssue')[0][2].body).toBe('Article\n\nhttps://example.com/');
+  });
+
+  it('연결 전 받은 공유는 새로고침해도 유지하고 연결 후에만 노트를 만든다', async () => {
+    history.replaceState(null, '', '/?share-target=1&text=https%3A%2F%2Fexample.com');
+    const first = render(App);
+    await screen.findByRole('heading', { name: /GitHub Issues, as notes/ });
+    expect(callsTo('createIssue')).toHaveLength(0);
+    first.unmount();
+    saveWorkspaces();
+    await renderReadyApp();
+    await waitFor(() => expect(document.querySelector('.note-detail-layer.active .inline-body')?.value)
+      .toBe('https://example.com'));
+    expect(callsTo('createIssue')).toHaveLength(1);
+  });
+
   it('일반 브라우저에서 저장소가 없으면 랜딩을 거쳐 설정한다', async () => {
     render(App);
     expect(await screen.findByRole('heading', { name: /GitHub Issues, as notes/ })).toBeTruthy();
