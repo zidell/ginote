@@ -192,12 +192,18 @@
           <i class:spin={modelsRefreshing} class="bi bi-arrow-clockwise" aria-hidden="true"></i>
         </button>
       </div>
-      <select id="voice-refinement-model" disabled={provider !== 'openai'} class="form-select" bind:value={refinementModel} on:change={persist}>
-        <option value="">없음</option>
-        {#each modelLists.refinement as model}
-          <option value={model}>{model}</option>
-        {/each}
-      </select>
+      {#if provider === 'openai'}
+        <select id="voice-refinement-model" class="form-select" bind:value={refinementModel} on:change={persist}>
+          <option value="">없음</option>
+          {#each modelLists.refinement as model}
+            <option value={model}>{model}</option>
+          {/each}
+        </select>
+      {:else}
+        <select id="voice-refinement-model" class="form-select" disabled>
+          <option value="">선택 없음</option>
+        </select>
+      {/if}
     </div>
   </div>
   <div class="form-check mt-3">

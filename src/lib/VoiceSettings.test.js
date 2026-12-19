@@ -169,10 +169,14 @@ it.each([['sk_eleven_test', 'scribe_v2'], ['gsk_test', 'whisper-large-v3-turbo']
   await fireEvent.focus(apiKeyInput());
   await fireEvent.input(apiKeyInput(), { target: { value: apiKey } });
   await waitFor(() => expect(document.getElementById('voice-refinement-model').disabled).toBe(true));
+  const refinement = document.getElementById('voice-refinement-model');
+  expect(refinement.selectedOptions[0].textContent).toBe('선택 없음');
+  expect(refinement.value).toBe('');
   expect(document.getElementById('voice-transcription-model').value).toBe(model);
   expect(document.getElementById('voice-refinement-prompt')).toBeNull();
   expect(savedSettings().refinementModel).toBe('gpt-4o-mini');
   await fireEvent.input(apiKeyInput(), { target: { value: LONG_KEY } });
   await waitFor(() => expect(document.getElementById('voice-refinement-model').disabled).toBe(false));
+  expect(document.getElementById('voice-refinement-model').value).toBe('gpt-4o-mini');
   expect(document.getElementById('voice-refinement-prompt')).not.toBeNull();
 });
