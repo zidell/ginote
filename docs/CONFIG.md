@@ -85,6 +85,11 @@ npx vitest run src/lib/app-config.test.js src/lib/settings-backend.test.js
 /Applications/Ginote.app/Contents/MacOS/ginote --config-path
 ```
 
+ElevenLabs 전사 모델 목록은 기본 목록과 [공개 OpenAPI 명세](https://api.elevenlabs.io/openapi.json)의
+`POST /v1/speech-to-text` 요청에 명시된 모델을 합쳐 표시합니다. 목록 조회에 키를 보내지 않으며
+`models_read` 권한이 필요 없습니다. 새 모델이 명세에 추가되면 전사 모델 옆 새로고침으로 가져옵니다.
+목록은 계정별 사용 권한을 보장하지 않습니다.
+
 음성 API 키 접두사로 제공자를 고릅니다: `sk-`는 OpenAI, `gsk_`는 Groq, `sk_`는 ElevenLabs입니다.
 `voice.transcription_model`은 선택한 제공자의 모델이며, 호환되지 않는 값은 제공자의 기본 모델로 처리합니다.
 `refinement_model`과 `refinement_prompt`는 OpenAI에서만 적용됩니다. 다른 제공자로 바꿔도 OpenAI 정제 설정은 보존됩니다.

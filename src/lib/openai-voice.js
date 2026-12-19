@@ -1,4 +1,4 @@
-import { VOICE_PROVIDERS, voiceProvider, providerTranscriptionModel, supportsVoiceRefinement } from './voice-providers.js';
+import { VOICE_PROVIDERS, isProviderTranscriptionModel, voiceProvider, providerTranscriptionModel, supportsVoiceRefinement } from './voice-providers.js';
 
 const OPENAI_API_ROOT = 'https://api.openai.com/v1';
 
@@ -137,11 +137,25 @@ export async function transcribeAudio(apiKey, audio, model = 'gpt-transcribe', s
   return String(payload.text || '').trim();
 }
 
-// The provider's models endpoint is the authenticated source for models available to
-// this API key.  Keep this separate from the settings cache: a cached list is
-// useful offline, but it must never be treated as an entitlement check.
+// ElevenLabs /v1/models requires models_read and omits Scribe. The public
+// upload schema lists examples, so keep known models even when examples change.
+async function listScribeModels(service, signal) {
+  const response = await fetch(new URL('/openapi.json', service.root).href, { signal, credentials: 'omit' });
+  const spec = await readResponse(response, service.name);
+  const body = spec.paths?.['/v1/speech-to-text']?.post?.requestBody;
+  const schema = body?.content?.['multipart/form-data']?.schema;
+  const ref = schema?.$ref?.split('/').pop();
+  const model = (ref ? spec.components?.schemas?.[ref] : schema)?.properties?.model_id;
+  const ids = [model?.enum, model?.examples].filter(Array.isArray).flat()
+    .filter((id) => typeof id === 'string' && /^scribe_[a-z0-9_]+$/.test(id) && isProviderTranscriptionModel(id, 'elevenlabs'));
+  if (!ids.length) throw new Error('ElevenLabs 공개 명세에서 전사 모델을 찾지 못했습니다.');
+  return [...new Set([...service.models, ...ids])];
+}
+
 export async function listAvailableVoiceModels(apiKey, signal) {
-  const service = VOICE_PROVIDERS[voiceProvider(apiKey)];
+  const provider = voiceProvider(apiKey);
+  const service = VOICE_PROVIDERS[provider];
+  if (provider === 'elevenlabs') return listScribeModels(service, signal);
   const response = await fetch(`${service.root}/models`, {
     headers: authorization(apiKey), signal
   });

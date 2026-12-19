@@ -157,11 +157,22 @@ describe('ElevenLabs 전사', () => {
     expect(options.body.has('response_format')).toBe(false);
   });
 
-  it('모델 목록의 model_id를 읽고 오류에 제공자 이름을 표시한다', async () => {
-    const request = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify([{ model_id: 'scribe_v2' }])))
-      .mockResolvedValueOnce(new Response('{}', { status: 403 }));
+  it('키 없이 공개 전사 명세에서 새 Scribe 모델을 읽고 기존 모델도 유지한다', async () => {
+    const schema = { $ref: '#/components/schemas/Upload' };
+    const requestBody = { content: { 'multipart/form-data': { schema } } };
+    const model_id = { examples: ['scribe_v4', 'scribe_v4_live', 'eleven_v3'] };
+    const spec = {
+      paths: { '/v1/speech-to-text': { post: { requestBody } } },
+      components: { schemas: { Upload: { properties: { model_id } } } }
+    };
+    const request = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify(spec)))
+      .mockResolvedValueOnce(new Response('{}'));
     vi.stubGlobal('fetch', request);
-    await expect(listAvailableVoiceModels('sk_test')).resolves.toEqual(['scribe_v2']);
+    const ids = await listAvailableVoiceModels('sk_test');
+    expect(request).toHaveBeenCalledWith('https://api.elevenlabs.io/openapi.json', { signal: undefined, credentials: 'omit' });
+    expect(ids).toEqual(expect.arrayContaining(['scribe_v2', 'scribe_v3', 'scribe_v4']));
+    expect(ids).not.toContain('scribe_v4_live');
+    expect(ids).not.toContain('eleven_v3');
     await expect(listAvailableVoiceModels('sk_test')).rejects.toThrow('ElevenLabs');
   });
 

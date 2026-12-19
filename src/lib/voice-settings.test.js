@@ -221,7 +221,7 @@ describe('제공자별 모델 목록', () => {
     saveVoiceModelLists({ transcription: ['whisper-large-v3'], refinement: [] }, 'groq');
     saveVoiceModelLists({ transcription: ['scribe_v2'], refinement: [] }, 'elevenlabs');
     expect(loadVoiceModelLists('groq').transcription).toEqual(['whisper-large-v3']);
-    expect(loadVoiceModelLists('elevenlabs').transcription).toEqual(['scribe_v2']);
+    expect(loadVoiceModelLists('elevenlabs').transcription).toEqual(expect.arrayContaining(['scribe_v2', 'scribe_v3']));
     expect(loadVoiceModelLists().transcription).not.toContain('scribe_v2');
     localStorage.setItem(`${VOICE_MODEL_LIST_STORAGE_KEY}.groq`, '{');
     expect(loadVoiceModelLists('groq').transcription).toContain('whisper-large-v3-turbo');

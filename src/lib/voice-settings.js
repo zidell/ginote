@@ -130,7 +130,9 @@ export function loadVoiceModelLists(provider = 'openai') {
   try {
     const saved = JSON.parse(localStorage.getItem(key) || '{}');
     return {
-      transcription: uniqueModels(saved.transcription, defaults.transcription),
+      transcription: provider === 'elevenlabs'
+        ? [...new Set([...defaults.transcription, ...uniqueModels(saved.transcription, [])])]
+        : uniqueModels(saved.transcription, defaults.transcription),
       refinement: uniqueModels(saved.refinement, defaults.refinement)
     };
   } catch {

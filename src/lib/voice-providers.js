@@ -10,7 +10,7 @@ export const VOICE_PROVIDERS = {
   },
   elevenlabs: {
     name: 'ElevenLabs', root: 'https://api.elevenlabs.io/v1', model: 'scribe_v2',
-    models: ['scribe_v2', 'scribe_v1']
+    models: ['scribe_v3', 'scribe_v2', 'scribe_v2_medical', 'scribe_v1']
   }
 };
 
