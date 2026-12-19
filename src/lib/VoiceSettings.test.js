@@ -47,7 +47,7 @@ function apiKeyInput() {
 }
 
 describe('API 키 입력', () => {
-  it('평소에는 키를 가려서 보여 주고, 편집할 때만 원문을 보여 준다', async () => {
+  it('저장된 키는 포커스만으로 드러나지 않고 새로 입력한 키는 편집 중에 보인다', async () => {
     renderSettings({ apiKey: LONG_KEY });
     const input = apiKeyInput();
     expect(input.value).toBe('sk-proj-12...abcdefghij');
@@ -57,8 +57,15 @@ describe('API 키 입력', () => {
     expect(input.value).toBe(LONG_KEY);
     expect(input.type).toBe('password');
 
+    const replacement = 'sk_new_test_1234567890';
+    await fireEvent.input(input, { target: { value: replacement } });
+    expect(input.type).toBe('text');
+    expect(input.value).toBe(replacement);
     await fireEvent.blur(input);
-    expect(input.value).toBe('sk-proj-12...abcdefghij');
+    expect(input.value).toBe('sk_new_tes...1234567890');
+    expect(savedSettings().apiKey).toBe(replacement);
+    await fireEvent.focus(input);
+    expect(input.type).toBe('password');
   });
 
   it('새 키를 입력하면 저장하고 잠시 뒤 쓸 수 있는 모델 목록을 받아 온다', async () => {
@@ -68,6 +75,8 @@ describe('API 키 입력', () => {
     await fireEvent.focus(input);
 
     await fireEvent.input(input, { target: { value: LONG_KEY } });
+    expect(input.type).toBe('text');
+    expect(input.value).toBe(LONG_KEY);
     expect(savedSettings().apiKey).toBe(LONG_KEY);
     expect(listAvailableVoiceModels).not.toHaveBeenCalled();
 

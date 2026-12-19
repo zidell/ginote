@@ -58,6 +58,7 @@
   let modelsAbortController;
   let fetchedApiKey = '';
   let apiKeyEditing = false;
+  let apiKeyChanged = false;
   let highlighted = false;
   let highlightTimer;
   let section;
@@ -93,6 +94,7 @@
   }
 
   function handleApiKeyInput(event) {
+    apiKeyChanged = true;
     const previousKey = apiKey.trim();
     apiKey = event.currentTarget.value;
     if (apiKey.trim() !== previousKey) {
@@ -155,7 +157,10 @@
   <input
     id="voice-api-key"
     class="form-control"
-    type={apiKeyEditing ? 'password' : 'text'}
+    type={apiKeyEditing && apiKey && !apiKeyChanged ? 'password' : 'text'}
+    spellcheck="false"
+    autocapitalize="off"
+    autocorrect="off"
     autocomplete="off"
     placeholder="OpenAI: sk-… / Groq: gsk_… / ElevenLabs: sk_…"
     bind:this={apiKeyInput}
@@ -163,7 +168,7 @@
     readonly={!apiKeyEditing}
     aria-label="음성 API 키"
     on:input={handleApiKeyInput}
-    on:focus={() => apiKeyEditing = true}
+    on:focus={() => { apiKeyChanged = false; apiKeyEditing = true; }}
     on:blur={() => apiKeyEditing = false}
   />
   <div class="settings-help-note">
